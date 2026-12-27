@@ -38,7 +38,7 @@ iPhone'da papkani bir yo'la yuklash qulay emas, `.github` papkasi tushib qolishi
 
 ### 3. Kalitlar
 Repozitoriy > **Settings > Secrets and variables > Actions**.
-- **Secrets > New repository secret**: `ELEVENLABS_API_KEY`
+- **Secrets > New repository secret**: `KALIT` (ElevenLabs API kaliti)
 - **Variables > New repository variable**: `ELEVENLABS_VOICE_ID`
 
 Qoidalar:

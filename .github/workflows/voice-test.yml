@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: ElevenLabs sinov audiosi
         env:
-          KEY: ${{ secrets.ELEVENLABS_API_KEYYY || secrets.ELEVENLABS_API_KEY }}
+          KEY: ${{ secrets.KALIT }}
           VOICE: ${{ vars.ELEVENLABS_VOICE_ID }}
         run: |
-          [ -n "$KEY" ] || { echo "ELEVENLABS_API_KEY topilmadi"; exit 1; }
+          [ -n "$KEY" ] || { echo "KALIT nomli secret topilmadi"; exit 1; }
           mkdir -p result
           case "$KEY" in sk_*) echo "format=sk_ ok";; *) echo "format: sk_ bilan boshlanmaydi";; esac > result/log.txt
           case "$KEY" in *[[:space:]]*) echo "kalitda bo'sh joy yoki yangi qator bor" >> result/log.txt;; esac
