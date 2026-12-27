@@ -1,7 +1,7 @@
 import json, sys, pathlib
 import numpy as np
 from verify import load, check, sha, ROOT
-from tts import speak, decode, SR
+from tts import speak, speak_joined, decode, SR
 from render import render
 def main():
     test='--test' in sys.argv; preview='--preview' in sys.argv
@@ -15,9 +15,11 @@ def main():
         audio.extend([x,np.zeros(int(SR*gap),np.float32)]); d=len(x)/SR+gap
         events.append((0 if not events else t,t+d,kind,texts)); t+=d
     def say(i,s): return speak(s,cfg,out/f'{n:03d}-{i}.mp3',test)
-    add(say('hook',h['hook']),'hook',[('big',h['hook'])])
-    add(say('topic','Bugungi mavzu: '+h['topic']),'book',[('big',h['topic'].upper())])
-    add(say('intro',h['intro_uz']),'book',[('body',h['intro_uz'])])
+    def joined(i,texts):
+        if test: return [say(f'{i}{k}',s) for k,s in enumerate(texts)]
+        return speak_joined(texts,cfg,out/f'{n:03d}-{i}.mp3')
+    hook,topic,intro=joined('bosh',[h['hook'],'Bugungi mavzu: '+h['topic']+'.',h['intro_uz']])
+    add(hook,'hook',[('big',h['hook'])],0); add(topic,'book',[('big',h['topic'].upper())],0); add(intro,'book',[('body',h['intro_uz'])],.25)
     segs=h['segments']; kinds=['rosette','dunes','rosette']
     if test or preview: recit=[np.zeros(int(SR*len(s['ar'])/17),np.float32) for s in segs]  # o'qish uchun jimlik
     else:
@@ -30,12 +32,13 @@ def main():
         recit=[full[edges[i]:edges[i+1]] for i in range(len(segs))]
     for i,(s,x) in enumerate(zip(segs,recit)):
         add(x,kinds[i%3],[('ar',s['ar'])],.35 if i==len(segs)-1 else 0)
-    for i,s in enumerate(segs):
-        add(say(f'uz{i}',s['uz']),kinds[i%3],[('ar',s['ar']),('uz',s['uz'])],.25)
-    add(say('summary',h['summary']),'paths',[('body',h['summary'])])
-    add(say('question',h['question']),'end',[('body',h['question'])],.2)
+    uz=joined('tarjima',[s['uz'] for s in segs])
+    for i,(s_,x) in enumerate(zip(segs,uz)):
+        add(x,kinds[i%3],[('ar',s_['ar']),('uz',s_['uz'])],.3 if i==len(segs)-1 else 0)
     src=f'Sahih al-Buxoriy, {n}-hadis'
-    add(say('source',src),'end',[('body',h['question']),('source',src)],.8)
+    summ,q,sx=joined('yakun',[h['summary'],h['question'],src+'.'])
+    add(summ,'paths',[('body',h['summary'])],0); add(q,'end',[('body',h['question'])],0)
+    add(sx,'end',[('body',h['question']),('source',src)],.8)
     if t<20: audio.append(np.zeros(int(SR*(20-t)),np.float32)); e=events[-1]; events[-1]=(e[0],20,e[2],e[3]); t=20
     video=out/f"buxoriy-{n:03d}{'-test' if test else '-qoralama' if preview else ''}.mp4"
     render(h,events,np.concatenate(audio),t,video,test,'SINOV - OVOZSIZ' if test else 'TEKSHIRUV UCHUN - QIROAT TASDIQLANMAGAN' if preview else '')
