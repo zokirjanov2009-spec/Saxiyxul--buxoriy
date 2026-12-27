@@ -2,7 +2,7 @@ name: Ovoz sinovi
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/voice-test.yml"]
+    paths: [".github/workflows/voice-test.yml", ".github/voice-test.run"]
 permissions: {contents: write}
 jobs:
   test:
@@ -19,6 +19,7 @@ jobs:
           mkdir -p result
           case "$KEY" in sk_*) echo "format=sk_ ok";; *) echo "format: sk_ bilan boshlanmaydi";; esac > result/log.txt
           case "$KEY" in *[[:space:]]*) echo "kalitda bo'sh joy yoki yangi qator bor" >> result/log.txt;; esac
+          [ ${#KEY} -eq 51 ] && echo "uzunlik: odatdagidek" >> result/log.txt || echo "uzunlik: odatdagidan farqli" >> result/log.txt
           TEXT="Assalomu alaykum. Bu sinov ovozi. Sahih al-Buxoriy hadislari har kuni bittadan taqdim etiladi."
           # Brian, Adam: past erkak ovozlari (standart ovozlar, 2026-12-31 da tugaydi)
           for V in ${VOICE:-nPczCjzI2devNBz1zQrb pNInz6obpgDQGcFmaJgB}; do
