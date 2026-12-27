@@ -41,7 +41,7 @@ def main():
     add(sx,'end',[('body',h['question']),('source',src)],.8)
     if t<20: audio.append(np.zeros(int(SR*(20-t)),np.float32)); e=events[-1]; events[-1]=(e[0],20,e[2],e[3]); t=20
     video=out/f"buxoriy-{n:03d}{'-test' if test else '-qoralama' if preview else ''}.mp4"
-    render(h,events,np.concatenate(audio),t,video,test,'SINOV - OVOZSIZ' if test else 'TEKSHIRUV UCHUN - QIROAT TASDIQLANMAGAN' if preview else '')
+    render(h,events,np.concatenate(audio),t,video,test,'SINOV - OVOZSIZ' if test else ('' if (ROOT/'.github/clean').exists() else 'TEKSHIRUV UCHUN - QIROAT TASDIQLANMAGAN') if preview else '')
     if preview: return print('Qoralama tayyor:',video,round(t,1),'s')
     if test: return print('SINOV tayyor:',video,round(t,1),'s')
     caption=f"Sahih al-Buxoriy, {n}-hadis.\nRoviy: {h['narrator_uz']}.\nQiroat: {a['reciter']}. O'zbekcha ovoz: sun'iy intellekt.\n\n{h['hashtags']}"
