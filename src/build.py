@@ -4,10 +4,10 @@ from verify import load, check, sha, ROOT
 from tts import speak, decode, SR
 from render import render
 def main():
-    test='--test' in sys.argv
+    test='--test' in sys.argv; preview='--preview' in sys.argv
     cfg=load('config.json'); st=load('state.json'); n=st['next']
-    if st['pending'] and not test: return print('Tasdiq kutilayotgan video bor, yangi video yasalmaydi')
-    h,a=check(n,cfg,test)
+    if st['pending'] and not (test or preview): return print('Tasdiq kutilayotgan video bor, yangi video yasalmaydi')
+    h,a=check(n,cfg,test,preview)
     out=ROOT/'out'; out.mkdir(exist_ok=True)
     audio=[np.zeros(int(SR*.15),np.float32)]; events=[]; t=.15
     def add(x,kind,texts,gap=.35):
@@ -19,7 +19,7 @@ def main():
     add(say('topic','Bugungi mavzu: '+h['topic']),'book',[('big',h['topic'].upper())])
     add(say('intro',h['intro_uz']),'book',[('body',h['intro_uz'])])
     segs=h['segments']; kinds=['rosette','dunes','rosette']
-    if test: recit=[speak(s['ar'],cfg,None,True) for s in segs]
+    if test or preview: recit=[np.zeros(int(SR*len(s['ar'])/17),np.float32) for s in segs]  # o'qish uchun jimlik
     else:
         full=decode(ROOT/a['file']); edges=[0]+[int(c*SR) for c in a['cuts']]+[len(full)]
         recit=[full[edges[i]:edges[i+1]] for i in range(len(segs))]
@@ -32,8 +32,9 @@ def main():
     src=f'Sahih al-Buxoriy, {n}-hadis'
     add(say('source',src),'end',[('body',h['question']),('source',src)],.8)
     if t<20: audio.append(np.zeros(int(SR*(20-t)),np.float32)); e=events[-1]; events[-1]=(e[0],20,e[2],e[3]); t=20
-    video=out/f"buxoriy-{n:03d}{'-test' if test else ''}.mp4"
-    render(h,events,np.concatenate(audio),t,video,test)
+    video=out/f"buxoriy-{n:03d}{'-test' if test else '-qoralama' if preview else ''}.mp4"
+    render(h,events,np.concatenate(audio),t,video,test,'SINOV - OVOZSIZ' if test else 'QORALAMA - QIROATSIZ' if preview else '')
+    if preview: return print('Qoralama tayyor:',video,round(t,1),'s')
     if test: return print('SINOV tayyor:',video,round(t,1),'s')
     caption=f"Sahih al-Buxoriy, {n}-hadis.\nRoviy: {h['narrator_uz']}.\nQiroat: {a['reciter']}. O'zbekcha ovoz: sun'iy intellekt.\n\n{h['hashtags']}"
     st['pending']={'number':n,'sha256':sha(video),'caption':caption,'tag':f'hadis-{n:03d}-{sha(video)[:8]}','file':video.name}

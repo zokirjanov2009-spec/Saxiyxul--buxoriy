@@ -13,13 +13,14 @@ def reference_text(n,cfg):
     if int(h['hadithnumber'])!=n: raise SystemExit('Manbada raqam mos emas')
     return h['text']
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
-def check(n,cfg,test=False):
+def check(n,cfg,test=False,preview=False):
     h=load(f'data/hadiths/{n:03d}.json')
     if h['number']!=n or h['book']!='Sahih al-Bukhari': raise SystemExit('Kitob yoki raqam xato')
     if test: return h,None
     ref=norm(reference_text(n,cfg)); matn=norm(' '.join(s['ar'] for s in h['segments']))
     if matn not in ref: raise SystemExit('Arabcha matn ikkinchi manbaga mos kelmadi')
     if norm(h['narrator_ar']) not in ref: raise SystemExit('Roviy manba matnida topilmadi')
+    if preview: return h,None
     r=h['review']
     if not (r['approved'] and r['reviewer']): raise SystemExit('Matn va tarjimani inson hali tasdiqlamagan')
     a=load('data/audio_manifest.json').get(str(n))

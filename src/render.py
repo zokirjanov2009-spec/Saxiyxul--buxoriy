@@ -20,7 +20,7 @@ def scene(kind,u,t):
     else:
         im.alpha_composite(rosette(540,850,520,t*7,75)); im.alpha_composite(zoom(MF,1+.06*u,0,30))
     return im
-def render(h,events,voice,dur,out,test=False):
+def render(h,events,voice,dur,out,test=False,label=''):
     """events: [(start,end,scene_kind,[(role,text)])]"""
     rtl=dict(direction='rtl',language='ar')
     def layer(role,s):
@@ -54,7 +54,7 @@ def render(h,events,voice,dur,out,test=False):
         if quiet: im.alpha_composite(nar)
         k_=1 if a==0 else min(1,(t-a)/.25)
         for l in layers: im.alpha_composite(fade(l,k_))
-        if test: ImageDraw.Draw(im).text((540,1500),'SINOV - OVOZSIZ',font=F('Bold',60),fill=(255,90,90),anchor='mm')
+        if label: ImageDraw.Draw(im).text((540,1500),label,font=F('Bold',52),fill=(255,110,110),anchor='mm')
         p.stdin.write(im.convert('RGB').tobytes())
     p.stdin.close()
     if p.wait(): raise SystemExit('ffmpeg xatosi')
