@@ -1,0 +1,5 @@
+format=sk_ ok
+uzunlik: odatdagidek
+namuna=1 model=eleven_v4 voice=nPczCjzI2devNBz1zQrb http=200
+namuna=2 model=eleven_v4 voice=pNInz6obpgDQGcFmaJgB http=200
+namuna=3 model=eleven_v4 voice=pqHfZKP75CvOlQylNhV4 http=200
