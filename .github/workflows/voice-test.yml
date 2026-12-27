@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: ElevenLabs sinov audiosi
         env:
-          KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          KEY: ${{ secrets.ELEVENLABS_API_KEYYY || secrets.ELEVENLABS_API_KEY }}
           VOICE: ${{ vars.ELEVENLABS_VOICE_ID }}
         run: |
           [ -n "$KEY" ] || { echo "ELEVENLABS_API_KEY topilmadi"; exit 1; }
