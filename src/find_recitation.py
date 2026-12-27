@@ -1,4 +1,5 @@
 """Nomzod qiroatni topadi. Natija tekshirilmagan: egasi eshitib tasdiqlamaguncha videoga qo'shilmaydi."""
+import numpy as np
 import json, subprocess, urllib.request, urllib.parse, difflib, pathlib
 from faster_whisper import WhisperModel
 from verify import norm, load
@@ -16,7 +17,8 @@ for k,item in enumerate(ITEMS,1):
         url=f'https://archive.org/download/{item}/'+urllib.parse.quote(names[0]); info['url']=url
         wav=f'/tmp/{k}.wav'
         subprocess.run(['ffmpeg','-v','error','-y','-t','420','-i',url,'-ac','1','-ar','16000',wav],check=True,timeout=900)
-        segs,_=model.transcribe(wav,language='ar',word_timestamps=True,beam_size=5)
+        pcm=np.frombuffer(open(wav,'rb').read()[44:],np.int16).astype(np.float32)/32768
+        segs,_=model.transcribe(pcm,language='ar',word_timestamps=True,beam_size=5)
         words=[(w,x.start,x.end) for s in segs for x in s.words for w in norm(x.word).split()]
         start=next((i for i in range(len(words)-1) if words[i][0]=='انما' and words[i+1][0].startswith('الاعمال')),None)
         if start is None: info['error']='matn topilmadi'; continue
