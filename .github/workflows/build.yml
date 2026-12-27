@@ -1,0 +1,27 @@
+name: Video tayyorlash
+on:
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: buxoriy, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-hosny-amiri fonts-inter libfribidi0
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python src/build.py
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+      - name: Videoni ko'rish uchun chiqarish
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          [ -z "$(git status --porcelain state.json)" ] && exit 0
+          TAG=$(jq -r .pending.tag state.json); FILE=$(jq -r .pending.file state.json)
+          CODE=$(jq -r '.pending.sha256[0:8]' state.json); N=$(jq -r .pending.number state.json)
+          gh release create "$TAG" "out/$FILE" --prerelease --title "$N-hadis: tasdiq kutilmoqda" --notes "Ko'ring. Tasdiqlash: Actions > Instagramga joylash. Raqam: $N, kod: $CODE"
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git commit -am "pending $N" && git push

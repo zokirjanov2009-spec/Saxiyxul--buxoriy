@@ -1,0 +1,34 @@
+name: Instagramga joylash
+on:
+  workflow_dispatch:
+    inputs:
+      number: {description: "Hadis raqami", required: true}
+      code: {description: "Videodagi tasdiq kodi", required: true}
+permissions: {contents: write}
+concurrency: {group: buxoriy, cancel-in-progress: false}
+jobs:
+  publish:
+    if: github.actor == github.repository_owner && vars.PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: instagram
+    steps:
+      - uses: actions/checkout@v4
+      - name: Siz ko'rgan videoni olish
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release download "$(jq -r .pending.tag state.json)" -D out
+      - name: Tekshirish va bloklash
+        env: {NUMBER: "${{ inputs.number }}", CODE: "${{ inputs.code }}"}
+        run: |
+          python3 src/publish.py prepare
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git commit -am "publishing" && git push
+      - name: Joylash
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+        run: python3 src/publish.py publish
+      - name: Holatni saqlash
+        if: always()
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git diff --quiet || (git commit -am "state" && git push)

@@ -1,0 +1,41 @@
+import json, sys, pathlib
+import numpy as np
+from verify import load, check, sha, ROOT
+from tts import speak, decode, SR
+from render import render
+def main():
+    test='--test' in sys.argv
+    cfg=load('config.json'); st=load('state.json'); n=st['next']
+    if st['pending'] and not test: return print('Tasdiq kutilayotgan video bor, yangi video yasalmaydi')
+    h,a=check(n,cfg,test)
+    out=ROOT/'out'; out.mkdir(exist_ok=True)
+    audio=[np.zeros(int(SR*.15),np.float32)]; events=[]; t=.15
+    def add(x,kind,texts,gap=.35):
+        nonlocal t
+        audio.extend([x,np.zeros(int(SR*gap),np.float32)]); d=len(x)/SR+gap
+        events.append((0 if not events else t,t+d,kind,texts)); t+=d
+    def say(i,s): return speak(s,cfg,out/f'{n:03d}-{i}.mp3',test)
+    add(say('hook',h['hook']),'hook',[('big',h['hook'])])
+    add(say('topic','Bugungi mavzu: '+h['topic']),'book',[('big',h['topic'].upper())])
+    add(say('intro',h['intro_uz']),'book',[('body',h['intro_uz'])])
+    segs=h['segments']; kinds=['rosette','dunes','rosette']
+    if test: recit=[speak(s['ar'],cfg,None,True) for s in segs]
+    else:
+        full=decode(ROOT/a['file']); edges=[0]+[int(c*SR) for c in a['cuts']]+[len(full)]
+        recit=[full[edges[i]:edges[i+1]] for i in range(len(segs))]
+    for i,(s,x) in enumerate(zip(segs,recit)):
+        add(x,kinds[i%3],[('ar',s['ar'])],.35 if i==len(segs)-1 else 0)
+    for i,s in enumerate(segs):
+        add(say(f'uz{i}',s['uz']),kinds[i%3],[('ar',s['ar']),('uz',s['uz'])],.25)
+    add(say('summary',h['summary']),'paths',[('body',h['summary'])])
+    add(say('question',h['question']),'end',[('body',h['question'])],.2)
+    src=f'Sahih al-Buxoriy, {n}-hadis'
+    add(say('source',src),'end',[('body',h['question']),('source',src)],.8)
+    if t<20: audio.append(np.zeros(int(SR*(20-t)),np.float32)); e=events[-1]; events[-1]=(e[0],20,e[2],e[3]); t=20
+    video=out/f"buxoriy-{n:03d}{'-test' if test else ''}.mp4"
+    render(h,events,np.concatenate(audio),t,video,test)
+    if test: return print('SINOV tayyor:',video,round(t,1),'s')
+    caption=f"Sahih al-Buxoriy, {n}-hadis.\nRoviy: {h['narrator_uz']}.\nQiroat: {a['reciter']}. O'zbekcha ovoz: sun'iy intellekt.\n\n{h['hashtags']}"
+    st['pending']={'number':n,'sha256':sha(video),'caption':caption,'tag':f'hadis-{n:03d}-{sha(video)[:8]}','file':video.name}
+    (ROOT/'state.json').write_text(json.dumps(st,ensure_ascii=False,indent=1),encoding='utf-8')
+main()

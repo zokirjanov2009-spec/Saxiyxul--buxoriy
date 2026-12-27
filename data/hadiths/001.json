@@ -1,0 +1,30 @@
+{
+ "book": "Sahih al-Bukhari",
+ "number": 1,
+ "narrator_uz": "Umar ibn al-Xattob roziyallohu anhu",
+ "narrator_ar": "عمر بن الخطاب",
+ "hook": "Amalingiz kim uchun?",
+ "topic": "niyat",
+ "intro_uz": "Rasululloh sollallohu alayhi vasallam dedilar:",
+ "segments": [
+  {
+   "ar": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+   "uz": "Amallar faqat niyatlarga ko‘radir. Har bir kishiga faqat niyat qilgan narsasi bo‘ladi."
+  },
+  {
+   "ar": "فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا",
+   "uz": "Kimning hijrati erishadigan dunyosi yoki nikohiga oladigan ayoli uchun bo‘lsa,"
+  },
+  {
+   "ar": "فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ",
+   "uz": "uning hijrati nima uchun hijrat qilgan bo‘lsa, o‘shangadir."
+  }
+ ],
+ "summary": "Amal bir xil ko‘rinishi mumkin. Niyat esa uni farqlaydi.",
+ "question": "Bugun kim uchun harakat qildingiz?",
+ "hashtags": "#SahihBuxoriy #Hadis #Niyat #Ixlos #Islom",
+ "review": {
+  "approved": false,
+  "reviewer": ""
+ }
+}
