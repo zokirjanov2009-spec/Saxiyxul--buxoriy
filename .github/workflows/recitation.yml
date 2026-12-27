@@ -1,0 +1,22 @@
+name: Qiroat qidirish
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/recitation.run"]
+permissions: {contents: write}
+jobs:
+  find:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install faster-whisper
+      - run: python src/find_recitation.py
+      - name: Nomzodlarni alohida tarmoqqa saqlash
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          mv cand /tmp/cand && git checkout --orphan recitation && git rm -rfq . && rm -rf src && cp /tmp/cand/* . && git add ./*.json && (git add ./*.mp3 || true)
+          git commit -qm "recitation candidates" && git push -f origin recitation

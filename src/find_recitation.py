@@ -1,0 +1,40 @@
+"""Nomzod qiroatni topadi. Natija tekshirilmagan: egasi eshitib tasdiqlamaguncha videoga qo'shilmaydi."""
+import json, subprocess, urllib.request, urllib.parse, difflib, pathlib
+from faster_whisper import WhisperModel
+from verify import norm, load
+ITEMS=['Bokharee_up_by_ayoub-islam','SharhSahihAlBukhari','hadeethnabawi']
+h=load('data/hadiths/001.json'); want=norm(' '.join(s['ar'] for s in h['segments'])).split()
+out=pathlib.Path('cand'); out.mkdir(exist_ok=True); report=[]
+model=WhisperModel('medium',device='cpu',compute_type='int8')
+for k,item in enumerate(ITEMS,1):
+    info={'item':f'https://archive.org/details/{item}'}; report.append(info)
+    try:
+        meta=json.load(urllib.request.urlopen(f'https://archive.org/metadata/{item}',timeout=60))
+        md=meta.get('metadata',{}); info.update(license=md.get('licenseurl'),creator=md.get('creator'))
+        names=sorted(f['name'] for f in meta['files'] if f['name'].lower().endswith('.mp3') and ('بدء الوحي' in f['name'] or 'bad_al-wahy' in f['name'].lower()))
+        if not names: info['error']='fayl topilmadi'; continue
+        url=f'https://archive.org/download/{item}/'+urllib.parse.quote(names[0]); info['url']=url
+        wav=f'/tmp/{k}.wav'
+        subprocess.run(['ffmpeg','-v','error','-y','-t','420','-i',url,'-ac','1','-ar','16000',wav],check=True,timeout=900)
+        segs,_=model.transcribe(wav,language='ar',word_timestamps=True,beam_size=5)
+        words=[(w,x.start,x.end) for s in segs for x in s.words for w in norm(x.word).split()]
+        start=next((i for i in range(len(words)-1) if words[i][0]=='انما' and words[i+1][0].startswith('الاعمال')),None)
+        if start is None: info['error']='matn topilmadi'; continue
+        span=words[start:start+len(want)+8]
+        end=next((i for i in range(len(span)-1,0,-1) if span[i][0]=='اليه' and span[i-1][0]=='هاجر'),None)
+        if end is None: info['error']='matn oxiri topilmadi'; continue
+        span=span[:end+1]; got=[w for w,_,_ in span]
+        sm=difflib.SequenceMatcher(None,want,got)
+        t0=max(0,span[0][1]-.15); t1=span[-1][2]+.35
+        cuts=[]
+        for first in (h['segments'][1]['ar'],h['segments'][2]['ar']):
+            key=norm(first).split()[:2]
+            i=next((i for i in range(len(got)-1) if got[i:i+2]==key),None)
+            cuts.append(round(span[i][1]-t0-.05,2) if i is not None else None)
+        info.update(match=round(sm.ratio(),3),heard=' '.join(got),start=round(t0,2),end=round(t1,2),cuts=cuts,clip=f'{k}.mp3')
+        subprocess.run(['ffmpeg','-v','error','-y','-i',wav,'-ss',str(t0),'-to',str(t1),'-q:a','3',str(out/f'{k}.mp3')],check=True)
+        # asl sifatda qirqilgan nusxa
+        subprocess.run(['ffmpeg','-v','error','-y','-ss',str(t0),'-t',str(t1-t0),'-i',url,'-ac','1','-q:a','2',str(out/f'{k}.mp3')],check=True,timeout=900)
+    except Exception as e: info['error']=type(e).__name__+': '+str(e)[:200]
+    finally: (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=1),encoding='utf-8')
+print(json.dumps(report,ensure_ascii=False,indent=1))
