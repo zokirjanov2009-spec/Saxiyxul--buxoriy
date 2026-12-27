@@ -23,6 +23,11 @@ def main():
     else:
         full=decode(ROOT/a['file']); edges=[0]+[int(c*SR) for c in a['cuts']]+[len(full)]
         recit=[full[edges[i]:edges[i+1]] for i in range(len(segs))]
+    cand=ROOT/f'audio/arabic/{n:03d}-nomzod.mp3'
+    if preview and cand.exists():
+        c=[r for r in load(f'data/qiroat_nomzod_{n:03d}.json') if 'clip' in r][0]['cuts']
+        full=decode(cand); full*=min(4,0.11/max(1e-4,float(np.sqrt((full**2).mean())))); edges=[0]+[int(v*SR) for v in c]+[len(full)]
+        recit=[full[edges[i]:edges[i+1]] for i in range(len(segs))]
     for i,(s,x) in enumerate(zip(segs,recit)):
         add(x,kinds[i%3],[('ar',s['ar'])],.35 if i==len(segs)-1 else 0)
     for i,s in enumerate(segs):
@@ -33,7 +38,7 @@ def main():
     add(say('source',src),'end',[('body',h['question']),('source',src)],.8)
     if t<20: audio.append(np.zeros(int(SR*(20-t)),np.float32)); e=events[-1]; events[-1]=(e[0],20,e[2],e[3]); t=20
     video=out/f"buxoriy-{n:03d}{'-test' if test else '-qoralama' if preview else ''}.mp4"
-    render(h,events,np.concatenate(audio),t,video,test,'SINOV - OVOZSIZ' if test else 'QORALAMA - QIROATSIZ' if preview else '')
+    render(h,events,np.concatenate(audio),t,video,test,'SINOV - OVOZSIZ' if test else 'TEKSHIRUV UCHUN - QIROAT TASDIQLANMAGAN' if preview else '')
     if preview: return print('Qoralama tayyor:',video,round(t,1),'s')
     if test: return print('SINOV tayyor:',video,round(t,1),'s')
     caption=f"Sahih al-Buxoriy, {n}-hadis.\nRoviy: {h['narrator_uz']}.\nQiroat: {a['reciter']}. O'zbekcha ovoz: sun'iy intellekt.\n\n{h['hashtags']}"

@@ -54,7 +54,7 @@ def render(h,events,voice,dur,out,test=False,label=''):
         if quiet: im.alpha_composite(nar)
         k_=1 if a==0 else min(1,(t-a)/.25)
         for l in layers: im.alpha_composite(fade(l,k_))
-        if label: ImageDraw.Draw(im).text((540,1500),label,font=F('Bold',52),fill=(255,110,110),anchor='mm')
+        if label: ImageDraw.Draw(im).text((540,1500),label,font=F('Bold',36),fill=(255,110,110),anchor='mm')
         p.stdin.write(im.convert('RGB').tobytes())
     p.stdin.close()
     if p.wait(): raise SystemExit('ffmpeg xatosi')

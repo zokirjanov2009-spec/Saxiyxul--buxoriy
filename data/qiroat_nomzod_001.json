@@ -1,0 +1,30 @@
+[
+ {
+  "item": "https://archive.org/details/Bokharee_up_by_ayoub-islam",
+  "license": null,
+  "creator": "up_by_ayoub-islam",
+  "error": "fayl topilmadi"
+ },
+ {
+  "item": "https://archive.org/details/SharhSahihAlBukhari",
+  "license": null,
+  "creator": "شبكة عباد الرحمن للتحميلات الإسلامية",
+  "url": "https://archive.org/download/SharhSahihAlBukhari/001_kitab_Bad_Al-wahy_01.mp3",
+  "error": "matn topilmadi"
+ },
+ {
+  "item": "https://archive.org/details/hadeethnabawi",
+  "license": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "creator": "kelhy",
+  "url": "https://archive.org/download/hadeethnabawi/%D9%83%D8%AA%D8%A7%D8%A8%20%D8%B5%D8%AD%D9%8A%D8%AD%20%D8%A7%D9%84%D8%A8%D8%AE%D8%A7%D8%B1%D9%8A%20001%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A8%D8%AF%D8%A1%20%D8%A7%D9%84%D9%88%D8%AD%D9%8A.mp3",
+  "match": 0.87,
+  "heard": "انما الاعمال بالنيات وانما لكل مرئ ما نوا فمن كانت هجرته الي دنيا يصيبها او الي مراه ينكحها فهجرته الي ما هاجر اليه",
+  "start": 75.09,
+  "end": 91.83,
+  "cuts": [
+   6.34,
+   12.74
+  ],
+  "clip": "3.mp3"
+ }
+]
