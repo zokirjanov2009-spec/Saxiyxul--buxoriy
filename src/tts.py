@@ -8,8 +8,8 @@ def speak(text,cfg,path,test=False):
     if test:
         d=max(1.5,len(text)/15); return np.zeros(int(SR*d),np.float32)
     req=urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{os.environ['ELEVENLABS_VOICE_ID']}?output_format=mp3_44100_128",
-        data=json.dumps({'text':text,'model_id':cfg['model_id'],'seed':cfg['seed']}).encode(),
+        f"https://api.elevenlabs.io/v1/text-to-speech/{os.environ.get('ELEVENLABS_VOICE_ID') or cfg['voice_id']}?output_format=mp3_44100_128",
+        data=json.dumps({'text':text,'model_id':cfg['model_id'],'seed':cfg['seed'],'language_code':'uz'}).encode(),
         headers={'xi-api-key':os.environ['ELEVENLABS_API_KEY'],'Content-Type':'application/json'})
     with urllib.request.urlopen(req,timeout=120) as r: path.write_bytes(r.read())
     return decode(path,cfg['tempo'])
