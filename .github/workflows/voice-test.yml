@@ -17,6 +17,8 @@ jobs:
         run: |
           [ -n "$KEY" ] || { echo "ELEVENLABS_API_KEY topilmadi"; exit 1; }
           mkdir -p result
+          case "$KEY" in sk_*) echo "format=sk_ ok";; *) echo "format: sk_ bilan boshlanmaydi";; esac > result/log.txt
+          case "$KEY" in *[[:space:]]*) echo "kalitda bo'sh joy yoki yangi qator bor" >> result/log.txt;; esac
           TEXT="Assalomu alaykum. Bu sinov ovozi. Sahih al-Buxoriy hadislari har kuni bittadan taqdim etiladi."
           # Brian, Adam: past erkak ovozlari (standart ovozlar, 2026-12-31 da tugaydi)
           for V in ${VOICE:-nPczCjzI2devNBz1zQrb pNInz6obpgDQGcFmaJgB}; do
