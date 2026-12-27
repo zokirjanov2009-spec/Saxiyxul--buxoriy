@@ -21,16 +21,14 @@ jobs:
           case "$KEY" in *[[:space:]]*) echo "kalitda bo'sh joy yoki yangi qator bor" >> result/log.txt;; esac
           [ ${#KEY} -eq 51 ] && echo "uzunlik: odatdagidek" >> result/log.txt || echo "uzunlik: odatdagidan farqli" >> result/log.txt
           TEXT="Assalomu alaykum. Bu sinov ovozi. Sahih al-Buxoriy hadislari har kuni bittadan taqdim etiladi."
-          # Brian, Adam: past erkak ovozlari (standart ovozlar, 2026-12-31 da tugaydi)
-          for V in ${VOICE:-nPczCjzI2devNBz1zQrb pNInz6obpgDQGcFmaJgB}; do
+          for X in 1:eleven_v4:nPczCjzI2devNBz1zQrb 2:eleven_v4:pNInz6obpgDQGcFmaJgB 3:eleven_v4:pqHfZKP75CvOlQylNhV4; do
+            IFS=: read -r N M V <<< "$X"
             CODE=$(curl -sS -o result/out -w '%{http_code}' \
               "https://api.elevenlabs.io/v1/text-to-speech/$V?output_format=mp3_44100_128" \
               -H "xi-api-key: $KEY" -H "Content-Type: application/json" \
-              -d "$(jq -n --arg t "$TEXT" '{text:$t,model_id:"eleven_v3"}')")
-            echo "voice=$V http=$CODE" | tee -a result/log.txt
-            if [ "$CODE" = 200 ]; then mv result/out result/sinov.mp3; break; fi
-            jq -c .detail result/out | head -c 500 | tee -a result/log.txt; echo | tee -a result/log.txt
-            rm result/out
+              -d "$(jq -n --arg t "$TEXT" --arg m "$M" '{text:$t,model_id:$m,language_code:"uz"}')")
+            echo "namuna=$N model=$M voice=$V http=$CODE" | tee -a result/log.txt
+            if [ "$CODE" = 200 ]; then mv result/out "result/namuna-$N.mp3"; else jq -c .detail result/out | head -c 400 | tee -a result/log.txt; echo >> result/log.txt; rm result/out; fi
           done
       - name: Natijani alohida tarmoqqa saqlash
         run: |
