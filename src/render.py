@@ -24,17 +24,20 @@ def render(h,events,voice,dur,out,test=False,label=''):
     """events: [(start,end,scene_kind,[(role,text)])]"""
     rtl=dict(direction='rtl',language='ar')
     def layer(role,s):
+        if role=='source':
+            a,b=s.split('\n'); im=fit(1000,a,lambda z:F('SemiBold',z),50,GOLD,100); im.alpha_composite(fit(1090,b,lambda z:F('Medium',z),42,CREAM,100)); return im
         if role=='big': return fit(560,s,lambda z:F('ExtraBold',z),104,GOLD,480)
         if role=='body': return fit(520,s,lambda z:F('SemiBold',z),60,CREAM,460)
         if role=='ar': return fit(490,s,AR,76,CREAM,340,**rtl)
-        if role=='uz': return fit(860,s,lambda z:F('SemiBold',z),50,CREAM,280,880)
-        return fit(1120,s,lambda z:F('Medium',z),40,GOLD,200)
+        if role=='uz': return fit(860,s,lambda z:F('SemiBold',z),56,CREAM,330,900)
+        if role=='brand': return fit(1300,s,lambda z:F('ExtraBold',z),92,GOLD,200)
+        return fit(1120,s,lambda z:F('SemiBold',z),48,GOLD,200)
     ev=[(a,b,k,[layer(*x) for x in texts],any(r=='ar' for r,_ in texts)) for a,b,k,texts in events]
     badge=new(); d=ImageDraw.Draw(badge)
     d.rounded_rectangle((300,170,780,300),65,fill=(2,28,20,215),outline=GOLD+(255,),width=3)
     d.text((540,213),'SAHIH AL-BUXORIY',font=F('SemiBold',30),fill=CREAM,anchor='mm')
     d.text((540,261),f"{h['number']}-HADIS",font=F('ExtraBold',44),fill=GOLD,anchor='mm')
-    nar=text(345,'Roviy: '+h['narrator_uz'],F('Regular',30),CREAM,40)
+    nar=text(345,'Roviy: '+h['narrator_uz'],F('Medium',38),CREAM,50,980)
     wav=out.with_suffix('.wav')
     with wave.open(str(wav),'wb') as w:
         w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes((np.clip(voice,-1,1)*32767).astype(np.int16).tobytes())

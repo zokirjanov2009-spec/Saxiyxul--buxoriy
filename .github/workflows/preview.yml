@@ -21,6 +21,6 @@ jobs:
       - name: Qoralamani alohida tarmoqqa saqlash
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          mkdir -p /tmp/r && cp out/*-qoralama.mp4 /tmp/r/
-          git checkout --orphan preview && git rm -rfq . && rm -rf out && cp /tmp/r/*.mp4 . && git add ./*.mp4
+          mkdir -p /tmp/r && cp out/*-qoralama.mp4 /tmp/r/ && cp out/001-*.mp3 /tmp/r/
+          git checkout --orphan preview && git rm -rfq . && rm -rf out && cp /tmp/r/* . && git add ./*.mp4 ./*.mp3
           git commit -qm "preview" && git push -f origin preview
