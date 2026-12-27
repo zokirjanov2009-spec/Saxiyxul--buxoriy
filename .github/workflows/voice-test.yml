@@ -1,0 +1,36 @@
+name: Ovoz sinovi
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/voice-test.yml"]
+permissions: {contents: write}
+jobs:
+  test:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ElevenLabs sinov audiosi
+        env:
+          KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE: ${{ vars.ELEVENLABS_VOICE_ID }}
+        run: |
+          [ -n "$KEY" ] || { echo "ELEVENLABS_API_KEY topilmadi"; exit 1; }
+          mkdir -p result
+          TEXT="Assalomu alaykum. Bu sinov ovozi. Sahih al-Buxoriy hadislari har kuni bittadan taqdim etiladi."
+          # Brian, Adam: past erkak ovozlari (standart ovozlar, 2026-12-31 da tugaydi)
+          for V in ${VOICE:-nPczCjzI2devNBz1zQrb pNInz6obpgDQGcFmaJgB}; do
+            CODE=$(curl -sS -o result/out -w '%{http_code}' \
+              "https://api.elevenlabs.io/v1/text-to-speech/$V?output_format=mp3_44100_128" \
+              -H "xi-api-key: $KEY" -H "Content-Type: application/json" \
+              -d "$(jq -n --arg t "$TEXT" '{text:$t,model_id:"eleven_v3"}')")
+            echo "voice=$V http=$CODE" | tee -a result/log.txt
+            if [ "$CODE" = 200 ]; then mv result/out result/sinov.mp3; break; fi
+            jq -c .detail result/out | head -c 500 | tee -a result/log.txt; echo | tee -a result/log.txt
+            rm result/out
+          done
+      - name: Natijani alohida tarmoqqa saqlash
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout --orphan voice-test && git rm -rfq . && git add result
+          git commit -qm "voice test result" && git push -f origin voice-test
