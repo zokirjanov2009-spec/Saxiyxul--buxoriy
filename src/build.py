@@ -38,7 +38,7 @@ def main():
     src=f'Sahih al-Buxoriy, {n}-hadis'
     summ,q,sx=joined('yakun',[h['summary'],h['question'],src+'.'])
     add(summ,'paths',[('body',h['summary'])],0); add(q,'end',[('body',h['question'])],0)
-    add(sx,'end',[('body',h['question']),('source',src+'\nRoviy: Umar ibn al-Xattob'),('brand','Sahih Hadislar')],2.2)
+    add(sx,'end',[('body',h['question']),('source',src+'\nRoviy: '+h['narrator_uz'].split(' roziyallohu')[0]),('brand','Sahih Hadislar')],2.2)
     if t<20: audio.append(np.zeros(int(SR*(20-t)),np.float32)); e=events[-1]; events[-1]=(e[0],20,e[2],e[3]); t=20
     video=out/f"buxoriy-{n:03d}{'-test' if test else '-qoralama' if preview else ''}.mp4"
     render(h,events,np.concatenate(audio),t,video,test,'SINOV - OVOZSIZ' if test else ('' if (ROOT/'.github/clean').exists() else 'TEKSHIRUV UCHUN - QIROAT TASDIQLANMAGAN') if preview else '')

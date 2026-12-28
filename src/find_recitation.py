@@ -3,8 +3,9 @@ import numpy as np
 import json, subprocess, urllib.request, urllib.parse, difflib, pathlib
 from faster_whisper import WhisperModel
 from verify import norm, load
-ITEMS=['Bokharee_up_by_ayoub-islam','SharhSahihAlBukhari','hadeethnabawi']
-h=load('data/hadiths/001.json'); want=norm(' '.join(s['ar'] for s in h['segments'])).split()
+ITEMS=['hadeethnabawi']
+n=load('state.json')['next']
+h=load(f'data/hadiths/{n:03d}.json'); want=norm(' '.join(s['ar'] for s in h['segments'])).split()
 out=pathlib.Path('cand'); out.mkdir(exist_ok=True); report=[]
 model=WhisperModel('medium',device='cpu',compute_type='int8')
 for k,item in enumerate(ITEMS,1):
@@ -20,19 +21,23 @@ for k,item in enumerate(ITEMS,1):
         pcm=np.frombuffer(open(wav,'rb').read()[44:],np.int16).astype(np.float32)/32768
         segs,_=model.transcribe(pcm,language='ar',word_timestamps=True,beam_size=5)
         words=[(w,x.start,x.end) for s in segs for x in s.words for w in norm(x.word).split()]
-        start=next((i for i in range(len(words)-1) if words[i][0]=='انما' and words[i+1][0].startswith('الاعمال')),None)
+        def find(key,lo,hi):
+            k=' '.join(key)
+            sc=[(difflib.SequenceMatcher(None,k,' '.join(w for w,_,_ in words[i:i+len(key)])).ratio(),i) for i in range(lo,hi)]
+            r,i=max(sc,key=lambda x:(x[0],-x[1])) if sc else (0,None)
+            return i if r>=0.7 else None
+        start=find(want[:4],0,len(words))
         if start is None: info['error']='matn topilmadi'; continue
-        span=words[start:start+len(want)+8]
-        end=next((i for i in range(len(span)-1,0,-1) if span[i][0]=='اليه' and span[i-1][0]=='هاجر'),None)
-        if end is None: info['error']='matn oxiri topilmadi'; continue
-        span=span[:end+1]; got=[w for w,_,_ in span]
+        last=find(want[-3:],start+len(want)//2,min(len(words),start+len(want)+30))
+        if last is None: info['error']='matn oxiri topilmadi'; continue
+        span=words[start:last+3]; got=[w for w,_,_ in span]
         sm=difflib.SequenceMatcher(None,want,got)
         t0=max(0,span[0][1]-.15); t1=span[-1][2]+.35
-        cuts=[]
-        for first in (h['segments'][1]['ar'],h['segments'][2]['ar']):
-            key=norm(first).split()[:2]
-            i=next((i for i in range(len(got)-1) if got[i:i+2]==key),None)
-            cuts.append(round(span[i][1]-t0-.05,2) if i is not None else None)
+        cuts=[]; lo=start+1
+        for seg in h['segments'][1:]:
+            i=find(norm(seg['ar']).split()[:3],lo,last+1)
+            cuts.append(round(words[i][1]-t0-.05,2) if i is not None else None)
+            if i is not None: lo=i+1
         info.update(match=round(sm.ratio(),3),heard=' '.join(got),start=round(t0,2),end=round(t1,2),cuts=cuts,clip=f'{k}.mp3')
         subprocess.run(['ffmpeg','-v','error','-y','-i',wav,'-ss',str(t0),'-to',str(t1),'-q:a','3',str(out/f'{k}.mp3')],check=True)
         # asl sifatda qirqilgan nusxa
